@@ -1,0 +1,83 @@
+name: Build Theme to dist Branch
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+# 防止并发构建与推送冲突：排队顺序追加提交，保留完整构建历史
+concurrency:
+  group: cfsm-theme-dist-build
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static theme (inject runtime config from Secrets)
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TITLE: ${{ secrets.TITLE }}
+          BACKGROUND_IMAGE: ${{ secrets.BACKGROUND_IMAGE }}
+          CSP_API: ${{ secrets.CSP_API }}
+          CSP_STATIC: ${{ secrets.CSP_STATIC }}
+        run: npm run build:github-page
+
+      - name: Append build artifacts to dist branch (no force push)
+        run: |
+          set -euo pipefail
+
+          # 提取触发本次构建的源码 commit 说明（手动触发时取当时 HEAD 的 commit 说明）
+          SOURCE_COMMIT_MSG="$(git log -1 --pretty=%B)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 拉取远端 dist 分支（若已存在则基于其最新提交追加，保留全部历史）
+          if git ls-remote --exit-code --heads origin dist >/dev/null 2>&1; then
+            git fetch origin dist:refs/remotes/origin/dist
+            git worktree add _dist_worktree origin/dist
+            cd _dist_worktree
+            git checkout -B dist origin/dist
+            git rm -rf --ignore-unmatch .
+          else
+            git worktree add --detach _dist_worktree
+            cd _dist_worktree
+            git checkout --orphan dist
+            git rm -rf --ignore-unmatch .
+          fi
+
+          # 严格只拷贝 index.html 与 assets/ 两个构建产物
+          cp ../dist/index.html ./index.html
+          cp -R ../dist/assets ./assets
+
+          git add index.html assets
+
+          if git diff --cached --quiet; then
+            echo "No artifact changes detected; creating empty version commit to record manual/source trigger."
+            git commit --allow-empty -m "${SOURCE_COMMIT_MSG}"
+          else
+            git commit -m "${SOURCE_COMMIT_MSG}"
+          fi
+
+          # 普通追加推送，严禁使用 --force / -f
+          git push origin HEAD:refs/heads/dist

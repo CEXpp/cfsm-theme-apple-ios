@@ -1,0 +1,263 @@
+/* ==========================================================================
+   Cupertino iOS 18 Design System for CF-Server-Monitor
+   注意：body 背景不使用 !important，确保后台设置的自定义壁纸可无缝透出毛玻璃小组件
+   ========================================================================== */
+
+:root {
+  --ios-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --ios-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* iOS Semantic Palette - Light */
+  --ios-accent: #007AFF;
+  --ios-blue: #007AFF;
+  --ios-green: #34C759;
+  --ios-orange: #FF9500;
+  --ios-red: #FF3B30;
+  --ios-purple: #AF52DE;
+  --ios-pink: #FF2D55;
+  --ios-teal: #5AC8FA;
+  --ios-indigo: #5856D6;
+  --ios-yellow: #FFCC00;
+
+  --ios-bg: #F2F2F7;
+  --ios-bg-ambient: radial-gradient(1200px 600px at 12% -10%, rgba(0, 122, 255, 0.10), transparent 60%),
+                    radial-gradient(1000px 520px at 88% -5%, rgba(175, 82, 222, 0.09), transparent 58%),
+                    radial-gradient(900px 500px at 50% 105%, rgba(52, 199, 89, 0.06), transparent 60%);
+  --ios-card-bg: rgba(255, 255, 255, 0.78);
+  --ios-card-bg-elevated: rgba(255, 255, 255, 0.90);
+  --ios-card-inner: rgba(118, 118, 128, 0.08);
+  --ios-card-border: rgba(60, 60, 67, 0.10);
+  --ios-card-highlight: rgba(255, 255, 255, 0.85);
+  --ios-separator: rgba(60, 60, 67, 0.14);
+
+  --ios-label: #1C1C1E;
+  --ios-label-secondary: rgba(60, 60, 67, 0.66);
+  --ios-label-tertiary: rgba(60, 60, 67, 0.42);
+  --ios-fill: rgba(120, 120, 128, 0.14);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.09);
+
+  --ios-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.045), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --ios-shadow-card-hover: 0 16px 38px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --ios-shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.22);
+
+  --ios-radius-xl: 26px;
+  --ios-radius-lg: 20px;
+  --ios-radius-md: 14px;
+  --ios-radius-sm: 10px;
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-scheme="dark"] {
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
+  --ios-orange: #FF9F0A;
+  --ios-red: #FF453A;
+  --ios-purple: #BF5AF2;
+  --ios-pink: #FF375F;
+  --ios-teal: #64D2FF;
+  --ios-indigo: #5E5CE6;
+  --ios-yellow: #FFD60A;
+
+  --ios-bg: #000000;
+  --ios-bg-ambient: radial-gradient(1100px 560px at 15% -8%, rgba(10, 132, 255, 0.16), transparent 60%),
+                    radial-gradient(950px 500px at 85% -5%, rgba(94, 92, 230, 0.14), transparent 58%),
+                    radial-gradient(900px 480px at 50% 108%, rgba(48, 209, 88, 0.08), transparent 60%);
+  --ios-card-bg: rgba(28, 28, 30, 0.76);
+  --ios-card-bg-elevated: rgba(38, 38, 41, 0.88);
+  --ios-card-inner: rgba(255, 255, 255, 0.06);
+  --ios-card-border: rgba(255, 255, 255, 0.11);
+  --ios-card-highlight: rgba(255, 255, 255, 0.08);
+  --ios-separator: rgba(84, 84, 88, 0.52);
+
+  --ios-label: #F5F5F7;
+  --ios-label-secondary: rgba(235, 235, 245, 0.64);
+  --ios-label-tertiary: rgba(235, 235, 245, 0.38);
+  --ios-fill: rgba(120, 120, 128, 0.30);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.20);
+
+  --ios-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --ios-shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.34);
+  --ios-shadow-sheet: 0 28px 72px rgba(0, 0, 0, 0.68);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-family: var(--ios-font-sans);
+  color: var(--ios-label);
+  background-color: var(--ios-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ios-bg);
+  background-image: var(--ios-bg-ambient);
+  background-attachment: fixed;
+  color: var(--ios-label);
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 等宽数字防跳动（核心防抖铁律） */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.mono-num {
+  font-family: var(--ios-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* iOS 毛玻璃材质表面 */
+.ios-glass {
+  background: var(--ios-card-bg);
+  backdrop-filter: saturate(180%) blur(26px);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  border: 0.5px solid var(--ios-card-border);
+  box-shadow: inset 0 0.5px 0 var(--ios-card-highlight), var(--ios-shadow-card);
+}
+
+.ios-glass-elevated {
+  background: var(--ios-card-bg-elevated);
+  backdrop-filter: saturate(200%) blur(34px);
+  -webkit-backdrop-filter: saturate(200%) blur(34px);
+  border: 0.5px solid var(--ios-card-border);
+  box-shadow: inset 0 0.5px 0 var(--ios-card-highlight), var(--ios-shadow-sheet);
+}
+
+/* iOS 标准容器宽度 */
+.ios-container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (max-width: 640px) {
+  .ios-container {
+    padding: 0 14px;
+  }
+}
+
+/* iOS 胶囊按钮与分段选择器 */
+.ios-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 0.5px solid var(--ios-card-border);
+  background: var(--ios-card-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  color: var(--ios-label);
+  cursor: pointer;
+  transition: transform 0.18s var(--ios-spring), background-color 0.18s ease;
+  padding: 0;
+  text-decoration: none;
+  position: relative;
+}
+
+.ios-icon-btn:hover {
+  background: var(--ios-fill);
+}
+
+.ios-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.ios-segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--ios-fill-secondary);
+  padding: 3px;
+  border-radius: 11px;
+  gap: 2px;
+}
+
+.ios-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--ios-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8.5px;
+  cursor: pointer;
+  transition: all 0.22s var(--ios-spring);
+  white-space: nowrap;
+}
+
+.ios-seg-btn.active {
+  background: var(--ios-card-bg-elevated);
+  color: var(--ios-label);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+}
+
+/* iOS 原生绿拨动开关 UISwitch */
+.ios-switch {
+  position: relative;
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--ios-fill);
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  transition: background-color 0.24s var(--ios-spring);
+  flex-shrink: 0;
+}
+
+.ios-switch.on {
+  background: var(--ios-green);
+}
+
+.ios-switch-thumb {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.24s var(--ios-spring);
+}
+
+.ios-switch.on .ios-switch-thumb {
+  transform: translateX(20px);
+}
+
+/* 模态过渡动画 */
+.ios-fade-enter-active,
+.ios-fade-leave-active {
+  transition: opacity 0.24s ease;
+}
+.ios-fade-enter-from,
+.ios-fade-leave-to {
+  opacity: 0;
+}
+
+.ios-sheet-enter-active,
+.ios-sheet-leave-active {
+  transition: transform 0.34s var(--ios-spring), opacity 0.26s ease;
+}
+.ios-sheet-enter-from,
+.ios-sheet-leave-to {
+  transform: translateY(28px) scale(0.97);
+  opacity: 0;
+}
